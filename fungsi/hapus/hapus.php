@@ -42,14 +42,21 @@ if(!empty($_SESSION['admin'])){
 		echo '<script>window.location="../../index.php?page=jual"</script>';
 	}
 	if(!empty($_GET['penjualan'])){
-		
-		$sqlI = 'INSERT INTO nota SELECT * FROM penjualan';
-		$rowI = $config -> prepare($sqlI);
-		$rowI -> execute($dataI);
-		
+
+		$sqlAll = 'SELECT id_barang, jumlah FROM penjualan';
+		$rowAll = $config->prepare($sqlAll);
+		$rowAll->execute();
+		$items = $rowAll->fetchAll();
+
+		foreach($items as $item) {
+			$sqlStock = 'UPDATE barang SET stok = stok + ? WHERE id_barang = ?';
+			$rowStock = $config->prepare($sqlStock);
+			$rowStock->execute([$item['jumlah'], $item['id_barang']]);
+		}
+
 		$sql = 'DELETE FROM penjualan';
-		$row = $config -> prepare($sql);
-		$row -> execute();
+		$row = $config->prepare($sql);
+		$row->execute();
 		echo '<script>window.location="../../index.php?page=jual"</script>';
 	}
 	if(!empty($_GET['laporan'])){

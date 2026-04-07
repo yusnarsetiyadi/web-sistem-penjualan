@@ -166,15 +166,47 @@
 
 			
 			function periode_jual($periode){
-				$sql ="SELECT * from detail_nota 
-					   left join nota on detail_nota.id_nota=nota.id_nota  
-					   left join barang on detail_nota.id_barang=barang.id_barang 
-					   left join kategori on kategori.id_kategori=barang.id_kategori 
+				$sql ="SELECT * from detail_nota
+					   left join nota on detail_nota.id_nota=nota.id_nota
+					   left join barang on detail_nota.id_barang=barang.id_barang
+					   left join kategori on kategori.id_kategori=barang.id_kategori
 					   left join member on member.id_member=nota.id_member WHERE nota.periode = ?";
 				$row = $this-> db -> prepare($sql);
 				$row -> execute(array($periode));
 				$hasil = $row -> fetchAll();
 				return $hasil;
+			}
+
+			function harian_jual($tanggal){
+				// id_nota format: TAA2026-04-070001 → SUBSTRING(id_nota,4,10) = '2026-04-07'
+				$sql ="SELECT detail_nota.*, nota.id_nota, nota.tanggal_input, nota.periode,
+						barang.nama_barang, kategori.nama_kategori, member.nm_member
+					   FROM detail_nota
+					   LEFT JOIN nota ON detail_nota.id_nota = nota.id_nota
+					   LEFT JOIN barang ON detail_nota.id_barang = barang.id_barang
+					   LEFT JOIN kategori ON kategori.id_kategori = barang.id_kategori
+					   LEFT JOIN member ON member.id_member = nota.id_member
+					   WHERE SUBSTRING(nota.id_nota, 4, 10) = ?
+					   ORDER BY nota.id_nota DESC";
+				$row = $this->db->prepare($sql);
+				$row->execute(array($tanggal));
+				return $row->fetchAll(PDO::FETCH_ASSOC);
+			}
+
+			function tahunan_jual($tahun){
+				// periode format: '04-2026' → RIGHT(periode,4) = '2026'
+				$sql ="SELECT detail_nota.*, nota.id_nota, nota.tanggal_input, nota.periode,
+						barang.nama_barang, kategori.nama_kategori, member.nm_member
+					   FROM detail_nota
+					   LEFT JOIN nota ON detail_nota.id_nota = nota.id_nota
+					   LEFT JOIN barang ON detail_nota.id_barang = barang.id_barang
+					   LEFT JOIN kategori ON kategori.id_kategori = barang.id_kategori
+					   LEFT JOIN member ON member.id_member = nota.id_member
+					   WHERE RIGHT(nota.periode, 4) = ?
+					   ORDER BY nota.id_nota DESC";
+				$row = $this->db->prepare($sql);
+				$row->execute(array($tahun));
+				return $row->fetchAll(PDO::FETCH_ASSOC);
 			}
 
 

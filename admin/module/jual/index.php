@@ -117,6 +117,7 @@
 														$id_barang = $_POST['id_barang'];
 														$id_member = $_POST['id_member'];
 														$jumlah = $_POST['jumlah'];
+														$grand_total = $total;
 														$total = $_POST['total1'];
 														$tgl_input = $_POST['tgl_input'];
 														$periode = $_POST['periode'];
@@ -129,7 +130,7 @@
 														$sql = "
 															SELECT MAX(RIGHT(id_nota,4)) AS last_no
 															FROM nota
-															WHERE DATE(tanggal_input) = ?
+															WHERE SUBSTRING(id_nota, 4, 10) = ?
 														";
 														$row = $config->prepare($sql);
 														$row->execute([$tgl_now]);
@@ -141,23 +142,12 @@
 															$nextNoUrut = (int)$hasil['last_no'] + 1;
 														}
 
-														// Format: TAA202602120001
-														$nextNoTransaksi = 'TAA'.date('Ymd').str_pad($nextNoUrut, 4, '0', STR_PAD_LEFT);
+														// Format: TAA2026-04-070001
+														$prefix = 'TAA' . date('Y-m-d');
+														$nextNoTransaksi = $prefix . str_pad($nextNoUrut, 4, '0', STR_PAD_LEFT);
 
-
-														if ($lastNoTransaksi == null) {
-															$nextNoUrut = 1;
-														} else {
-															$lastNoUrut = substr($lastNoTransaksi, -4);
-															$nextNoUrut = (int)$lastNoUrut + 1;
-														}
-
-														// $lastNoUrut = substr($lastNoTransaksi, 13, 4); 
-														// $nextNoUrut = $lastNoUrut + 1;
-
-														$nextNoTransaksi = 'TAA'.$date.sprintf('%04s', $nextNoUrut);
-														$d = array($nextNoTransaksi,$id_member[0],$tgl,$periode);
-														$sql = "INSERT INTO nota (id_nota,id_member,tanggal_input,periode) VALUES(?,?,?,?)";
+														$d = array($nextNoTransaksi,$id_member[0],$tgl,$periode,$grand_total);
+														$sql = "INSERT INTO nota (id_nota,id_member,tanggal_input,periode,total) VALUES(?,?,?,?,?)";
 														$row = $config->prepare($sql);
 														$row->execute($d) or die(print_r($row->errorInfo(), true));
 														
