@@ -4,11 +4,19 @@ if(!empty($_SESSION['admin'])){
 	require '../../config.php';
 	if(!empty($_GET['kategori'])){
 		$id= $_GET['id'];
-		$data[] = $id;
-		$sql = 'DELETE FROM kategori WHERE id_kategori=?';
-		$row = $config -> prepare($sql);
-		$row -> execute($data);
-		echo '<script>window.location="../../index.php?page=kategori&&remove=hapus-data"</script>';
+		// Cek apakah kategori masih digunakan oleh barang
+		$cek = $config->prepare('SELECT COUNT(*) as total FROM barang WHERE id_kategori=?');
+		$cek->execute([$id]);
+		$hasil = $cek->fetch();
+		if($hasil['total'] > 0){
+			echo '<script>alert("Kategori tidak dapat dihapus karena masih digunakan oleh ' . $hasil['total'] . ' barang!");window.location="../../index.php?page=kategori"</script>';
+		} else {
+			$data[] = $id;
+			$sql = 'DELETE FROM kategori WHERE id_kategori=?';
+			$row = $config -> prepare($sql);
+			$row -> execute($data);
+			echo '<script>window.location="../../index.php?page=kategori&&remove=hapus-data"</script>';
+		}
 	}
 	if(!empty($_GET['barang'])){
 		$id= $_GET['id'];
